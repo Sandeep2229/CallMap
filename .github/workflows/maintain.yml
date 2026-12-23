@@ -1,0 +1,46 @@
+name: Maintain API map
+on:
+  schedule:
+    - cron: '37 14 * * *'
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+concurrency: callmap-${{ github.ref }}
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest -v
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .baseline
+          persist-credentials: false
+      - if: github.event_name == 'pull_request'
+        run: python3 callmap.py . --against .baseline
+  publish:
+    needs: review
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -I callmap.py . --write
+          git add -- API_MAP.md
+          if git diff --cached --quiet; then
+            echo "API map is current." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "docs: synchronize Python call signatures" -- API_MAP.md
+          git push
