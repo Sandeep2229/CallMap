@@ -2,6 +2,16 @@
 
 Catch a Python API change before it breaks a caller. Compare two source trees or generate a [linked API reference](API_MAP.md) without importing the application.
 
+## What breaks a caller?
+
+| Before | After | Result |
+| --- | --- | --- |
+| `send(text)` | `send(text, retry=False)` | Optional addition |
+| `send(text, retry=False)` | `send(text, retry)` | Existing calls can fail |
+| `send(text)` | `async send(text)` | Callers must handle a coroutine |
+
+[Inspect the comparison logic](callmap.py) · [Read the regression tests](test_callmap.py)
+
 ## Try a breaking change
 
 Run from the repository root with Python 3.11 or newer. No packages or keys are needed.
