@@ -50,3 +50,10 @@ Pull requests run read-only tests and comparisons against the base revision. A s
 This is a conservative source-level check. Moving a function can look like removal. It skips conventional test files, treats the last repeated definition as authoritative and cannot resolve runtime decorators, re-exports, type compatibility or changes to default values. An unchanged signature cannot guarantee unchanged behavior.
 
 The automated review idea was inspired by [Alibaba's open-code-review](https://github.com/alibaba/open-code-review). CallMap is an independent Python implementation with a narrower focus.
+
+## Architecture at a glance
+
+```mermaid
+flowchart TD
+    A["Parse two Python snapshots"] --> B["Compare API signatures"] --> C["Report compatibility changes"]
+```
